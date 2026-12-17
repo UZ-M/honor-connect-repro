@@ -1,0 +1,62 @@
+# Honor Connect Repro · V4
+
+在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新和原生「服务管理」入口。项目版本 **v4.0.0** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
+
+**先看目标，再决定改哪一层。** 如果只想要 V4，完成快速开始即可。副屏、驱动和 NFC 都是独立的可选实验。V4 没有改写驱动、固件、服务开关和系统启动项。它仍使用原生服务管理组件，视觉风格和新版设备中心有差异。
+
+## 从官网下载到运行
+
+1. 打开[荣耀超级工作台官网](https://www.honor.com/cn/tech/honor-workstation/)，按电脑类型选对应 Windows 下载。解压，检查安装程序属性中的数字签名和发布者，正常安装，完成账号登录与授权。先在原版测试。官网可能更新，**当前下载不保证仍匹配**。没有匹配原版时只做诊断，见 [更新与回退](docs/upgrade.md)。
+2. 下载或克隆完整仓库，保留隐藏的 .agents 目录。安装 Python 3.12 或更高版本（实测 3.13）、Node.js 24 和 64 位 PowerShell 7.4+。不需要 npm install、ADB、DSH 或管理员权限来构建。请在仓库根目录的普通 PowerShell 中逐段运行。
+3. 先检查。默认原版路径为 C:\Program Files\Hihonornote。自定义目录见 [前端 Skill](.agents/skills/honor-frontend/SKILL.md)。
+
+```powershell
+./tools/inspect.ps1
+$builder = '.agents/skills/honor-frontend/scripts/build.py'
+$dest = Join-Path $env:LOCALAPPDATA 'HonorConnectLab/v4.0.0'
+py -3 -I $builder check
+if ($LASTEXITCODE) { throw '原版或环境不匹配，请停止并查阅升级指南' }
+```
+
+4. 构建并验证。输出目录若已存在，跳过构建只校验。失败时不要启动该副本。
+
+```powershell
+if (!(Test-Path -LiteralPath $dest)) {
+    py -3 -I $builder build --out $dest
+    if ($LASTEXITCODE) { throw '构建失败' }
+}
+py -3 -I $builder verify --out $dest
+if ($LASTEXITCODE) { throw '验证失败' }
+```
+
+5. 保存笔记、断开投屏并结束传输，从托盘完全退出原客户端。副本与原版共享账号和用户设置，有单实例限制。启动后核对路径，并在[验收表](docs/test-plan.md)记录结果。首次试用先不要改默认入口。
+
+```powershell
+if (Get-Process Hihonornote -ErrorAction SilentlyContinue) { throw '仍有客户端运行' }
+Start-Process -FilePath (Join-Path $dest 'Hihonornote.exe') -WorkingDirectory $dest -WindowStyle Normal
+Start-Sleep -Seconds 5
+Get-Process Hihonornote | Group-Object Path | Format-Table Count,Name
+```
+
+**回退**时从托盘退出副本，打开官方原版。客户端副本不能撤销另行执行的系统操作，按对应模块分别回退。
+
+## 按任务选择 Skill
+
+在支持仓库 Skill 的 Codex 中打开项目，可直接说「用 $honor-baseline 只读检查，按我的目标给出下一步」。其他工具可直接打开下表中的 SKILL.md，在仓库根目录照做。无需将这些文件安装进全局目录。
+
+| 模块 | 用途 |
+|---|---|
+| [honor-baseline](.agents/skills/honor-baseline/SKILL.md) | 换机、恢复前检查并选择模块 |
+| [honor-frontend](.agents/skills/honor-frontend/SKILL.md) | V4 构建、列表补查、服务管理 |
+| [honor-collaboration](.agents/skills/honor-collaboration/SKILL.md) | 原生副屏、键鼠、策略与频段 |
+| [honor-trust](.agents/skills/honor-trust/SKILL.md) | 信任环、剪贴板和 [Intel PIE 案例](docs/intel-pie.md) |
+| [honor-nfc](.agents/skills/honor-nfc/SKILL.md) | [触控板与一碰投屏](docs/nfc.md)，只生成数据 |
+| [honor-acceptance](.agents/skills/honor-acceptance/SKILL.md) | 双路投屏、重连、休眠与复测 |
+
+## 已验证与未验证
+
+[实机记录](docs/cases.md) 来自一台 Xiaomi Book Pro 14、荣耀 Magic8 Pro 与 MagicPad3 Pro 13.3。V4 已验证菜单、卡片和返回，V3 已验证离线上线补查。双路、休眠等有些测试早于 V4，不等同于 V4 全量回归。未承诺其它机型、跨设备文件管理、独立无投屏传图、所有开关持久性或长期无故障。
+
+## 发布与隐私
+
+只发布本仓库的受控文件。不要上传安装包、app.asar、厂商程序、硬件备份、标识摘要、原始日志、截图、转储、二维码或用户资料。公开问题只需版本、功能、脱敏时间差和预期/实际结果。没有内置遥测、远程上传或计划任务。版本指纹见 [baseline.json](baseline.json)。

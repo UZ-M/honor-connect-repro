@@ -1,0 +1,16 @@
+# Public tree is deny-by-default. Local builds and backups belong outside it.
+*
+!*/
+!*.md
+!*.py
+!*.ps1
+!*.js
+!*.mjs
+!/.gitignore
+!/.gitattributes
+!/baseline.json
+**/__pycache__/
+**/node_modules/
+**/trial-v4/
+**/private/
+**/dist/

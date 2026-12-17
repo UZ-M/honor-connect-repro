@@ -1,0 +1,13 @@
+{
+  "release": "v4.0.0",
+  "official": "5.5.1.104(SP2) C233 Windows x64",
+  "app_asar": "631bd0dec0841850f734bb55bcd06e833f7dfca2aabb5a2bb3b5a9a0374c5493",
+  "exe": "a8e371771599503464e4b5f8b446044b23f115167216c9b052ad68af3b020226",
+  "v4_asar": "bb2cd2975e5719887f560f41c5925cfb16b1bcff8773131ff87a5a76ae1b4359",
+  "profiles": {
+    "TrustCircle/config/local_config/softshelf_version.dat": "a7dc87cdd967e1f3ae7dfaddaaacec4008c0e513c7e3dc4de55a77edf7c3071f",
+    "TrustCircle/Util.dll": "6f9a7725da736b4c91c92fd26075d11517c1b619f7a053f97fec6b5850e5d3ba",
+    "OfficeCenter/config/local_config/softshelf_version.dat": "ae65962de567135fb3be02648f83ffddc321b6841678129ae6beb2f9178a8a91",
+    "OfficeCenter/Util.dll": "064a841b5b6f9afc532d3e5dd74775d4b65a3cb997066df6d456a4166d8490c8"
+  }
+}
