@@ -1,14 +1,16 @@
 {
-  "release": "v4.2.0",
-  "frontend_baseline": "v4.1.0",
+  "release": "v4.3.1",
+  "frontend_baseline": "v4.3.1",
   "official": "5.5.1.104(SP2) C233 Windows x64",
   "app_asar": "631bd0dec0841850f734bb55bcd06e833f7dfca2aabb5a2bb3b5a9a0374c5493",
   "exe": "a8e371771599503464e4b5f8b446044b23f115167216c9b052ad68af3b020226",
-  "v4_asar": "ce6735708e5f13045cefabf01396208acfbef7603732378f1a688f73e3b77e20",
+  "v4_asar": "a83eb43fac034d278c2c74daf1846d377ae3656d16a952ce5adf11e1f20eb92e",
   "profiles": {
     "TrustCircle/config/local_config/softshelf_version.dat": "a7dc87cdd967e1f3ae7dfaddaaacec4008c0e513c7e3dc4de55a77edf7c3071f",
     "TrustCircle/Util.dll": "6f9a7725da736b4c91c92fd26075d11517c1b619f7a053f97fec6b5850e5d3ba",
     "OfficeCenter/config/local_config/softshelf_version.dat": "ae65962de567135fb3be02648f83ffddc321b6841678129ae6beb2f9178a8a91",
     "OfficeCenter/Util.dll": "064a841b5b6f9afc532d3e5dd74775d4b65a3cb997066df6d456a4166d8490c8"
-  }
+  },
+  "previous_asar": "ce6735708e5f13045cefabf01396208acfbef7603732378f1a688f73e3b77e20",
+  "trial_asar": "7cadcc1baf2bd32860b7ac6bc832f9693388d32d1a73dbf1e06739173c7fd642"
 }

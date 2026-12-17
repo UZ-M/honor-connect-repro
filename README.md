@@ -1,8 +1,8 @@
 # Honor Connect Repro · V4
 
-在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新，隐藏旧副本新增的「服务管理」入口。前端基线 **v4.1.0** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
+在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新，隐藏旧副本新增的「服务管理」入口。前端基线 **v4.3.1** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
 
-**复现工具 v4.2.0** 使用 v4.1.0 前端。新增可选的[统一默认入口与还原](docs/default-entry.md)，覆盖桌面、登录自启、开始菜单和托盘。路径检查期间请保持主窗口打开或最小化。点 × 后前端可以正常退出，托盘和后台仍可运行。仅试用副本时使用下方启动脚本。统一入口后使用普通快捷方式。
+**v4.3.1** 在 Windows 普通主窗口获得焦点后，点 × 将窗口收起并从任务栏隐藏。重开复用当前页面，前端继续占用内存。保存工作后右键托盘退出，才能完全关闭。冷启动尝试等设备卡片完成布局再淡入，未登录和无设备时有超时兜底。支持[统一默认入口与还原](docs/default-entry.md)，覆盖桌面、登录自启、开始菜单和托盘。路径检查期间请保持主窗口打开或最小化。验收时区分热恢复与完全退出后冷启动。仅试用副本时使用下方启动脚本。统一入口后使用普通快捷方式。
 
 **v4.1.0** 保留桌面启动、重装后分组检查与界面往返验收。前端只加入设备补查，与此前通过离线重连测试的 V3 归档完全一致。旧副本进入键鼠共享详情后可能覆盖设备列表，本版移除了触发该问题的新增入口，保留原生后台服务。
 
@@ -10,7 +10,7 @@
 
 ## 已经安装过的电脑
 
-先在仓库根目录运行 `./tools/default-entry.ps1 Status`。Archive=v4.1.0 表示已部署，直接按[统一入口验收](docs/default-entry.md)核对，跳过下方原版构建。若是其他未知版本，请先检查升级指南。
+先在仓库根目录运行 `./tools/default-entry.ps1 Status`。Archive=v4.3.1 表示已部署，直接按[统一入口验收](docs/default-entry.md)核对，跳过下方原版构建。v4.1.0 和 v4.3.0 可使用已核验的原始备份升级。若是其他未知版本，请先检查升级指南。
 
 ## 从官网下载到运行
 
@@ -21,7 +21,7 @@
 ```powershell
 ./tools/inspect.ps1
 $builder = '.agents/skills/honor-frontend/scripts/build.py'
-$dest = Join-Path $env:LOCALAPPDATA 'HonorConnectLab/v4.1.0'
+$dest = Join-Path $env:LOCALAPPDATA 'HonorConnectLab/v4.3.1'
 py -3 -I $builder check
 if ($LASTEXITCODE) { throw '原版或环境不匹配，请停止并查阅升级指南' }
 ```
@@ -49,7 +49,7 @@ if ($LASTEXITCODE) { throw '验证失败' }
 
 ## 可选的默认入口
 
-先读[影响范围、备份、验收与回退](docs/default-entry.md)。仅适用默认路径和锁定版本。保存工作并关窗后，在普通 PowerShell 中执行 `./tools/default-entry.ps1 Install`，按提示确认 UAC。恢复原版使用 `./tools/default-entry.ps1 Restore`。
+先读[影响范围、备份、验收与回退](docs/default-entry.md)。仅适用默认路径和锁定版本。保存工作并从托盘退出后，在普通 PowerShell 中执行 `./tools/default-entry.ps1 Install`，按提示确认 UAC。恢复原版使用 `./tools/default-entry.ps1 Restore`。
 
 ## 按任务选择 Skill
 

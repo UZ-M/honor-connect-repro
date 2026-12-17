@@ -45,6 +45,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert not out.exists()
     print('PASS unsupported build leaves no copy')
     if a.integration:
+        subprocess.run(['node',str(root/'tests/first-paint.mjs')],check=True)
         args=['--source',a.source,'--out',out]
         run('build',*args)
         assert 'Output already exists' in run('build',*args,ok=False)

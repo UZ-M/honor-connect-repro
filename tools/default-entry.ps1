@@ -8,7 +8,7 @@ $live=Join-Path $base 'resources/app.asar'
 $backup=Join-Path $env:ProgramFiles 'HonorConnectRepro-5.5.1.104-631bd0de.asar.bak'
 $lock=Get-Content "$PSScriptRoot/../baseline.json" -Raw | ConvertFrom-Json
 $lab=Join-Path $env:LOCALAPPDATA 'HonorConnectLab'
-$copy=Join-Path $lab 'v4.1.0'
+$copy=Join-Path $lab 'v4.3.1'
 $record=Join-Path $lab 'default-links-v4.1.0.json'
 $w=New-Object -ComObject WScript.Shell
 $paths=[ordered]@{}
@@ -25,7 +25,9 @@ function Get-ArchiveState {
     if ((Read-Digest $exe) -ne $lock.exe) { return 'unknown' }
     $h=Read-Digest $live
     if ($h -eq $lock.app_asar) { return 'official' }
-    if ($h -eq $lock.v4_asar) { return 'v4.1.0' }
+    if ($h -eq $lock.v4_asar) { return 'v4.3.1' }
+    if ($h -eq $lock.trial_asar) { return 'v4.3.0' }
+    if ($h -eq $lock.previous_asar) { return 'v4.1.0' }
     return 'unknown'
 }
 function Get-LinkState($path){
@@ -52,12 +54,12 @@ if ($Action -ne 'Status'){
             $path=$paths[$key]
             if ((Test-Path -LiteralPath $path) -and ((Get-LinkState $path) -ne 'match' -or $owned[$key] -ne (Read-Digest $path))) { throw "已有非本工具管理的快捷方式 $path" }
         }
-        if ($state -eq 'official'){
+        if ($state -in 'official','v4.1.0','v4.3.0'){
             py -3 -I "$PSScriptRoot/../.agents/skills/honor-frontend/scripts/build.py" verify --out $copy
             if ($LASTEXITCODE -ne 0) { throw '副本未通过校验' }
             Invoke-ArchiveSwitch
         }
-        if ((Get-ArchiveState) -ne 'v4.1.0' -or (Read-Digest $backup) -ne $lock.app_asar) { throw '安装或备份未通过核验' }
+        if ((Get-ArchiveState) -ne 'v4.3.1' -or (Read-Digest $backup) -ne $lock.app_asar) { throw '安装或备份未通过核验' }
         foreach($key in $paths.Keys){
             $path=$paths[$key]
             if (!(Test-Path -LiteralPath $path)){
@@ -73,7 +75,7 @@ if ($Action -ne 'Status'){
             }
         }
     } else {
-        if ($state -eq 'v4.1.0') { Invoke-ArchiveSwitch }
+        if ($state -in 'v4.3.1','v4.1.0','v4.3.0') { Invoke-ArchiveSwitch }
         if ((Get-ArchiveState) -ne 'official') { throw '原版还原失败' }
         foreach($key in $paths.Keys){
             $path=$paths[$key]

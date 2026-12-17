@@ -1,7 +1,7 @@
 #requires -Version 7.4
 [CmdletBinding()]
 param(
-  [string]$Dest = "$env:LOCALAPPDATA\HonorConnectLab\v4.1.0",
+  [string]$Dest = "$env:LOCALAPPDATA\HonorConnectLab\v4.3.1",
   [string]$Source = "$env:ProgramFiles\Hihonornote",
   [switch]$CheckOnly
 )
@@ -15,7 +15,7 @@ function Get-LocalClient {
 }
 function Confirm-ClientPath {
   $clients = @(Get-LocalClient)
-  if (!$clients.Count) { throw '未检测到前端，无法核对路径。点 × 后前端可能正常退出，请另查托盘和后台。' }
+  if (!$clients.Count) { throw '未检测到前端，无法核对路径。请核对是否完全退出并另查托盘和后台。' }
   if (@($clients | Where-Object { $_.Path -ne $exe }).Count) {
     throw '发现原版、其他副本或不可读路径，请检查单实例冲突'
   }

@@ -26,6 +26,9 @@ def validate_tree(folder):
     if any(f.is_symlink() or f.is_junction() for f in folder.rglob('*')):
         raise ValueError('Unexpected link or junction in tree')
 p=source/'resources/app.asar'
+if (source==Path('C:/Program Files/Hihonornote') and p.is_file()
+    and sha(p) in (lock['previous_asar'],lock['trial_asar'],lock['v4_asar'])):
+    p=source.parent/'HonorConnectRepro-5.5.1.104-631bd0de.asar.bak'
 if sha(p)!=lock['app_asar'] or sha(source/'Hihonornote.exe')!=lock['exe']:
     raise SystemExit('Unsupported original build. Stop and review the version. No output written.')
 validate_tree(source)
@@ -98,16 +101,45 @@ if old.count(text.encode())!=1:raise ValueError('target mismatch')
 new=old.replace(text.encode(),patch(text).encode())
 subprocess.run(['node','--check','-'],input=new,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 diff=len(new)-len(old)
-pos=8+b+int(item['offset'])
-for key,v in files.items():
-    if 'offset' in v and int(v['offset'])>int(item['offset']):v['offset']=str(int(v['offset'])+diff)
-item['size']=len(new)
-h=item['integrity'];bs=h['blockSize']
-h['hash']=digest(new);h['blocks']=[digest(new[i:i+bs]) for i in range(0,len(new),bs)]
+main='dist/ElectronAppWrapper.js'
+bootstrap=read(data,b,files[main])
+check(bootstrap,files[main])
+wrapper=bootstrap.decode()
+helper=(base/'first-paint.js').read_text('utf8').strip()
+normal='!isCommandMode && !isAiWriteMode && !isAiReadMode && !isFastReadPaper && !preRun && !isSearchMode && !isCollectStart'
+guard="process.platform === 'win32' && "+normal
+wrapper=once(wrapper,"show: skeletonShown && "+normal+",","show: process.platform !== 'win32' && skeletonShown && "+normal+",")
+wrapper=once(wrapper," : '#EDEEF1',"," : '#171D26',")
+warm=(base/'warm-window.js').read_text('utf8').strip()
+close="this._mainWindow.on('close', (event) => {"
+wrapper=once(wrapper,close,'const parkWorkspace = ('+guard+') ? ('+warm+
+    ')(this._mainWindow, () => global.isQuiting) : null;\n'+close+
+    '\nif (parkWorkspace && parkWorkspace()) { event.preventDefault(); return; }')
+anchor='this._mainWindow.show();'
+start=wrapper.index("['ready-to-show',")
+end=wrapper.index("['did-finish-load',",start)
+wrapper=wrapper[:start]+once(wrapper[start:end],anchor,
+    'if ('+guard+') { ('+helper+')(this._mainWindow); } else { '+anchor+' }')+wrapper[end:]
+subprocess.run(['node','--check','-'],input=wrapper.encode(),check=True)
+payload_bytes=bytearray(data[8+b:])
+shift=0
+changes={name:new,main:wrapper.encode()}
+for key,v in sorted(files.items(),key=lambda kv:int(kv[1].get('offset',0))):
+    if 'offset' not in v:continue
+    pos=int(v['offset'])+shift
+    v['offset']=str(pos)
+    if key not in changes:continue
+    replacement=changes[key]
+    payload_bytes[pos:pos+v['size']]=replacement
+    shift+=len(replacement)-v['size']
+    v['size']=len(replacement)
+    h=v['integrity'];bs=h['blockSize']
+    h['hash']=digest(replacement)
+    h['blocks']=[digest(replacement[i:i+bs]) for i in range(0,len(replacement),bs)]
 header=json.dumps(root,ensure_ascii=False,separators=(',',':')).encode()
 padding=(-len(header))%4
 length=len(header)+padding
-updated=struct.pack('<4I',4,length+8,length+4,len(header))+header+bytes(padding)+data[8+b:pos]+new+data[pos+len(old):]
+updated=struct.pack('<4I',4,length+8,length+4,len(header))+header+bytes(padding)+payload_bytes
 
 if digest(updated)!=lock['v4_asar']:raise ValueError('V4 result differs from tested baseline')
 if sha(p)!=lock['app_asar']:raise ValueError('Source changed during build')
@@ -130,10 +162,10 @@ def verify(target):
     for key,v in entries(json.loads(archive[16:16+d2])):
         content=read(archive,b2,v) if 'offset' in v else (target/'resources/app.asar.unpacked'/key).read_bytes()
         if 'offset' in v:check(content,v)
-        elif content!=(p.parent/'app.asar.unpacked'/key).read_bytes():raise ValueError('external file differs from installed copy')
+        elif content!=(source/'resources/app.asar.unpacked'/key).read_bytes():raise ValueError('external file differs from installed copy')
         n+=1
     for f in source.rglob('*'):
-        if f.is_file() and f!=p:
+        if f.is_file() and f!=source/'resources/app.asar':
             if digest(f.read_bytes())!=digest((target/f.relative_to(source)).read_bytes()):raise ValueError(f.name)
     print(n,'entries checked, renderer delta',diff,'test digest',digest(archive))
 
