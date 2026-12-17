@@ -1,10 +1,10 @@
 # Honor Connect Repro · V4
 
-在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新和原生「服务管理」入口。前端基线 **v4.0.0** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
+在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新，隐藏旧副本新增的「服务管理」入口。前端基线 **v4.1.0** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
 
-**复现工具修订 v4.0.1** 增加桌面启动、重装后分组检查与界面往返验收。前端文件及目标目录仍为 v4.0.0。此修订不包含页面覆盖修复。
+**v4.1.0** 保留桌面启动、重装后分组检查与界面往返验收。前端只加入设备补查，与此前通过离线重连测试的 V3 归档完全一致。旧副本进入键鼠共享详情后可能覆盖设备列表，本版移除了触发该问题的新增入口，保留原生后台服务。
 
-**先看目标，再决定改哪一层。** 如果只想要 V4，完成快速开始即可。副屏、驱动和 NFC 都是独立的可选实验。V4 没有改写驱动、固件、服务开关和系统启动项。它仍使用原生服务管理组件，视觉风格和新版设备中心有差异。
+**先看目标，再决定改哪一层。** 如果只想要 V4，完成快速开始即可。副屏、驱动和 NFC 都是独立的可选实验。V4 没有改写驱动、固件、服务开关和系统启动项。键鼠共享可从平板发起。
 
 ## 从官网下载到运行
 
@@ -15,7 +15,7 @@
 ```powershell
 ./tools/inspect.ps1
 $builder = '.agents/skills/honor-frontend/scripts/build.py'
-$dest = Join-Path $env:LOCALAPPDATA 'HonorConnectLab/v4.0.0'
+$dest = Join-Path $env:LOCALAPPDATA 'HonorConnectLab/v4.1.0'
 py -3 -I $builder check
 if ($LASTEXITCODE) { throw '原版或环境不匹配，请停止并查阅升级指南' }
 ```
@@ -48,7 +48,7 @@ if ($LASTEXITCODE) { throw '验证失败' }
 | 模块 | 用途 |
 |---|---|
 | [honor-baseline](.agents/skills/honor-baseline/SKILL.md) | 换机、恢复前检查并选择模块 |
-| [honor-frontend](.agents/skills/honor-frontend/SKILL.md) | V4 构建、列表补查、服务管理 |
+| [honor-frontend](.agents/skills/honor-frontend/SKILL.md) | V4.1 构建、列表补查、桌面启动 |
 | [honor-collaboration](.agents/skills/honor-collaboration/SKILL.md) | 原生副屏、键鼠、策略与频段 |
 | [honor-trust](.agents/skills/honor-trust/SKILL.md) | 信任环、剪贴板和 [Intel PIE 案例](docs/intel-pie.md) |
 | [honor-nfc](.agents/skills/honor-nfc/SKILL.md) | [触控板与一碰投屏](docs/nfc.md)，只生成数据 |
@@ -56,7 +56,7 @@ if ($LASTEXITCODE) { throw '验证失败' }
 
 ## 已验证与未验证
 
-[实机记录](docs/cases.md) 来自一台 Xiaomi Book Pro 14、荣耀 Magic8 Pro 与 MagicPad3 Pro 13.3。V4 已验证菜单、卡片和返回，V3 已验证离线上线补查。双路、休眠等有些测试早于 V4，不等同于 V4 全量回归。未承诺其它机型、跨设备文件管理、独立无投屏传图、所有开关持久性或长期无故障。
+[实机记录](docs/cases.md) 来自一台 Xiaomi Book Pro 14、荣耀 Magic8 Pro 与 MagicPad3 Pro 13.3。旧 V4 的普通往返曾通过，进入键鼠详情后再返回失败。V3 已验证离线上线补查。双路、休眠等有些测试早于 V4，不等同于 V4 全量回归。未承诺其它机型、跨设备文件管理、独立无投屏传图、所有开关持久性或长期无故障。
 
 ## 发布与隐私
 

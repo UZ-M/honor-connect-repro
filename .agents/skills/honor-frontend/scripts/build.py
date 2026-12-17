@@ -3,7 +3,6 @@ import sys, pathlib, json, struct, subprocess, shutil, hashlib, argparse, tempfi
 from pathlib import Path
 base=Path(__file__).resolve().parent
 sys.path.insert(0,str(base))
-from service_menu import add_service
 if sys.version_info < (3,12) or not __debug__:
     raise SystemExit("Use Python 3.12+ without -O")
 repo=base.parents[3]
@@ -96,7 +95,7 @@ old=read(data,b,item)
 check(old,item)
 text=text.removesuffix('}return e}();')
 if old.count(text.encode())!=1:raise ValueError('target mismatch')
-new=add_service(old.replace(text.encode(),patch(text).encode()).decode(),once).encode()
+new=old.replace(text.encode(),patch(text).encode())
 subprocess.run(['node','--check','-'],input=new,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 diff=len(new)-len(old)
 pos=8+b+int(item['offset'])
@@ -112,24 +111,9 @@ updated=struct.pack('<4I',4,length+8,length+4,len(header))+header+bytes(padding)
 
 if digest(updated)!=lock['v4_asar']:raise ValueError('V4 result differs from tested baseline')
 if sha(p)!=lock['app_asar']:raise ValueError('Source changed during build')
-rendered=new.decode()
-button=rendered[rendered.index('i.tW&&!i.M9&&le.some(x=>'):].split(']}),(0,g.jsxs)("div",{className:"settingListContainer"')[0]
-state=rendered.split('D=NOHONOR$1&&!IS_MAC_VERSION$1&&t?.pageType===')[1].split(',T=f[1]')[0]
-nav_test="""
-const assert=require('node:assert/strict');
-let i={tW:true,M9:false},localServices=false,ue=false,le=[{type:'smart',navigate:true}],_={d3:{SMART_CONNECT_KEY:'smart'}};
-let nav=null, click=null;
-const Kn=x=>nav=x,ir=(...args)=>click=args,g={jsx:(t,p)=>p,jsxs:(t,p)=>p};
-const btn=()=>BUTTON;
-const view=(t,NOHONOR$1=true,IS_MAC_VERSION$1=false,f=[0])=>NOHONOR$1&&!IS_MAC_VERSION$1&&t?.pageType===EXPR;
-assert.equal(view({pageType:1}),0);btn().onClick();assert.equal(view({pageType:nav}),1);
-assert.deepEqual(click,['smart',true,'none']);assert.equal(view({pageType:nav},false),0);
-assert.equal(view({pageType:3}),0);assert.equal(btn().children[1].children,'服务管理');
-i.M9=true;assert(!btn());i.M9=false;i.tW=false;assert(!btn());
-console.log('PASS V4 third-party navigation and original platform isolation')
-""".replace('BUTTON',button).replace('EXPR',state)
-subprocess.run(['node','-'],input=nav_test.encode(),check=True)
-assert 'if(Vn==="mi14-services")Kn(1)' in rendered
+if b'mi14-services' in new or b'localServices=' in new:
+    raise ValueError('Unexpected service navigation override')
+print('PASS device center only, no added service menu')
 
 if args.mode=='check':
     print('V4 dry run PASS',digest(updated))
