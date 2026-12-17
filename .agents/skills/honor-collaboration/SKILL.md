@@ -11,7 +11,7 @@ description: 排查荣耀平板原生扩展、键鼠共享、分组条件和无�
 
 变更前按下方第 3–5 步核实条件、授权与回退。记录两个后台 PID 和启动时间。退出托盘后检查 Hihonornote、HnTrustCircleService 和 HNOfficeCenter 是否已退出。若都退出，本机实测无需强杀或重启系统。备份单值到仓库外持久目录，写后读回，记录 Registry64、完整路径、名称、类型、原值与时间。只在操作前再次核实类型和值未变时继续。操作后检查 Product 父项仍在、groupid 已缺失、DeviceTypeEx 未改变。
 
-用[前端流程](../honor-frontend/SKILL.md)正常启动已核验的 V4，在普通 PowerShell 中核对进程。
+用[前端流程](../honor-frontend/SKILL.md)正常启动已核验的 V4（已统一入口时使用安装目录快捷方式），在普通 PowerShell 中核对进程。
 
 ```powershell
 Get-CimInstance Win32_Process |

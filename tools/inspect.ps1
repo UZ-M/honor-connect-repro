@@ -22,6 +22,7 @@ function Get-PolicyFlag($key,$name,$expected,$kind){
 }
 $result=[ordered]@{
  frontend=Compare-BaselineFile "$Source/resources/app.asar" $lock.app_asar
+ installedV4=Compare-BaselineFile "$Source/resources/app.asar" $lock.v4_asar
  executable=Compare-BaselineFile "$Source/Hihonornote.exe" $lock.exe
  group9=Get-PolicyFlag Product groupid 9 DWord
  thirdDevice=Get-PolicyFlag BIOS DeviceTypeEx ThirdDevice String
