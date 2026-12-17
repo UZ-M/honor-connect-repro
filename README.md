@@ -1,6 +1,8 @@
 # Honor Connect Repro · V4
 
-在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新和原生「服务管理」入口。项目版本 **v4.0.0** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
+在 Windows 上从荣耀官方安装重建一个独立副本，保留新版设备中心，补上设备状态刷新和原生「服务管理」入口。前端基线 **v4.0.0** 对应荣耀 **5.5.1.104(SP2) C233 x64**。本项目由用户社区维护，与厂商无隶属关系。只提供自写工具、匹配规则和复现记录。请自行取得有权使用的官方软件。
+
+**复现工具修订 v4.0.1** 增加桌面启动、重装后分组检查与界面往返验收。前端文件及目标目录仍为 v4.0.0。此修订不包含页面覆盖修复。
 
 **先看目标，再决定改哪一层。** 如果只想要 V4，完成快速开始即可。副屏、驱动和 NFC 都是独立的可选实验。V4 没有改写驱动、固件、服务开关和系统启动项。它仍使用原生服务管理组件，视觉风格和新版设备中心有差异。
 
@@ -29,14 +31,13 @@ py -3 -I $builder verify --out $dest
 if ($LASTEXITCODE) { throw '验证失败' }
 ```
 
-5. 保存笔记、断开投屏并结束传输，从托盘完全退出原客户端。副本与原版共享账号和用户设置，有单实例限制。启动后核对路径，并在[验收表](docs/test-plan.md)记录结果。首次试用先不要改默认入口。
+5. 保存笔记、断开投屏并结束传输，从托盘完全退出原客户端。副本与原版共享账号和用户设置，有单实例限制。**若目标是整套恢复**，先按[后台复核](.agents/skills/honor-collaboration/SKILL.md)检查策略和后台是否退出。仅复现前端可直接继续。不要修改默认入口。
 
 ```powershell
-if (Get-Process Hihonornote -ErrorAction SilentlyContinue) { throw '仍有客户端运行' }
-Start-Process -FilePath (Join-Path $dest 'Hihonornote.exe') -WorkingDirectory $dest -WindowStyle Normal
-Start-Sleep -Seconds 5
-Get-Process Hihonornote | Group-Object Path | Format-Table Count,Name
+./tools/launch-v4.ps1 -Dest $dest
 ```
+
+6. 上条命令结束后，另开一次普通 PowerShell 7 调用，在仓库根目录执行 `./tools/launch-v4.ps1 -CheckOnly`。自定义目录请再次传入 `-Dest`。此参数只检查路径。原有快捷方式可能仍指向官方客户端。切换页面、重开或更新后都应复核实际路径，再按[验收表](docs/test-plan.md)测试。
 
 **回退**时从托盘退出副本，打开官方原版。客户端副本不能撤销另行执行的系统操作，按对应模块分别回退。
 

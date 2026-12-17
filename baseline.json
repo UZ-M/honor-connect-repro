@@ -1,5 +1,6 @@
 {
-  "release": "v4.0.0",
+  "release": "v4.0.1",
+  "frontend_baseline": "v4.0.0",
   "official": "5.5.1.104(SP2) C233 Windows x64",
   "app_asar": "631bd0dec0841850f734bb55bcd06e833f7dfca2aabb5a2bb3b5a9a0374c5493",
   "exe": "a8e371771599503464e4b5f8b446044b23f115167216c9b052ad68af3b020226",
