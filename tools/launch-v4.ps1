@@ -1,7 +1,7 @@
 #requires -Version 7.4
 [CmdletBinding()]
 param(
-  [string]$Dest = "$env:LOCALAPPDATA\HonorConnectLab\v4.3.1",
+  [string]$Dest = "$env:LOCALAPPDATA\HonorConnectLab\v4.3.2",
   [string]$Source = "$env:ProgramFiles\Hihonornote",
   [switch]$CheckOnly
 )

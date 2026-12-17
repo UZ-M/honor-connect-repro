@@ -48,21 +48,34 @@ for(const mode of ['timeout','failure'])assert.deepEqual(await replay({mode}),[1
 for(const mode of ['destroyed','minimized','visible'])assert.deepEqual(await replay({mode}),[]);
 console.log('PASS main-window layout, delayed cards, fallback, fade and window lifecycle');
 const install=vm.runInNewContext(readFileSync(new URL('../.agents/skills/honor-frontend/scripts/warm-window.js',import.meta.url),'utf8')+'\ninstallWarmWindow');
-for (const mode of ['normal','shutdown','quit','hidden','inactive','minimized','loading','crashed']){
-  const events={},actions=[];
-  const win={on:(k,v)=>events[k]=v,isVisible:()=>mode!=='hidden',isFocused:()=>mode!=='inactive',
-    isMinimized:()=>mode==='minimized',isDestroyed:()=>false,
+for (const mode of ['normal','shutdown','quit','hidden','inactive','minimized','loading','crashed','destroyed','throw','noop']){
+  let visible=mode!=='hidden', quitting=mode==='quit', calls=0;
+  const events={};
+  const win={on:(k,v)=>events[k]=v,isVisible:()=>visible,isFocused:()=>mode!=='inactive',
+    isMinimized:()=>mode==='minimized',isDestroyed:()=>mode==='destroyed',
     webContents:{isLoadingMainFrame:()=>mode==='loading',isCrashed:()=>mode==='crashed'},
-    minimize:()=>actions.push('minimize'),setSkipTaskbar:v=>actions.push(v)};
-  const park=install(win,()=>mode==='quit');
+    hide(){
+      calls++;
+      if(mode==='throw')throw Error('hide failed');
+      if(mode!=='noop')visible=false;
+    },
+    show(){visible=true}
+  };
+  const park=install(win,()=>quitting);
   if(mode==='shutdown')events['query-session-end']();
   if(mode==='normal'){
-    for(let i=0;i<3;i++){
+    for(let i=0;i<20;i++){
       assert.equal(park(),true);
+      assert.equal(visible,false);
       assert.equal(park(),false);
-      events.restore();events.focus();
-      assert.deepEqual(actions.splice(0),[true,'minimize',false]);
+      win.show();
     }
-  }else{assert.equal(park(),false);assert.equal(actions.length,0);}
+    quitting=true;
+    assert.equal(park(),false);
+    assert.equal(calls,20);
+  }else{
+    assert.equal(park(),false,mode);
+    assert.equal(calls,['throw','noop'].includes(mode)?1:0,mode);
+  }
 }
-console.log('PASS warm restore x3 and quit/session exceptions');
+console.log('PASS hide/show x20, hidden close, failed hide and quit/session exceptions');

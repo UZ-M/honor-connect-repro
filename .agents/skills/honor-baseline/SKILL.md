@@ -5,7 +5,7 @@ description: 换机或更新荣耀互联后先检查 Windows 原版、分组、�
 
 # 先区分前端构建与整套恢复
 
-先运行 `./tools/default-entry.ps1 Status`。如 installedV4=match、executable=match 且 Archive=v4.3.1，本机已采用[统一入口](../../../docs/default-entry.md)，frontend=changed 是预期结果。跳过从已修改目录构建及独立副本路径检查，直接核对安装目录摘要、备份、三个入口和后台。更新后若版本未知，停止自动切换。
+先运行 `./tools/default-entry.ps1 Status` 和 `./tools/inspect.ps1`。如 installedV4=match、executable=match 且 Archive=v4.3.2，本机已采用[统一入口](../../../docs/default-entry.md)，frontend=changed 是预期结果。跳过从已修改目录构建及独立副本路径检查，直接核对安装目录摘要、备份、三个入口和后台。若为 v4.3.1 等已知旧版，先核实 BackupVerified=True，按[升级步骤](../../../docs/v4.3.2.md)构建新目录。更新后若版本未知，停止自动切换。
 
 用户说“恢复之前稳定版本”“全功能复现”或“卸载后重装”时，默认执行下列完整检查。明确只要前端时可跳过后台调整。记录各模块继承、已验证、失败、未测和不适用。构建通过只代表文件符合基线。
 

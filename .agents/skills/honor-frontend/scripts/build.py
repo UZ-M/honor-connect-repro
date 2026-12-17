@@ -27,7 +27,7 @@ def validate_tree(folder):
         raise ValueError('Unexpected link or junction in tree')
 p=source/'resources/app.asar'
 if (source==Path('C:/Program Files/Hihonornote') and p.is_file()
-    and sha(p) in (lock['previous_asar'],lock['trial_asar'],lock['v4_asar'])):
+    and sha(p) in (lock['previous_asar'],lock['trial_asar'],lock['v431_asar'],lock['v4_asar'])):
     p=source.parent/'HonorConnectRepro-5.5.1.104-631bd0de.asar.bak'
 if sha(p)!=lock['app_asar'] or sha(source/'Hihonornote.exe')!=lock['exe']:
     raise SystemExit('Unsupported original build. Stop and review the version. No output written.')

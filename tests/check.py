@@ -9,6 +9,14 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--integration',action='store_true')
 parser.add_argument('--source',type=Path,default=Path('C:/Program Files/Hihonornote'))
 a=parser.parse_args()
+assert lock['release']==lock['frontend_baseline']
+for tool in ['default-entry','launch-v4','switch-archive']:
+    assert lock['release'] in (root/'tools'/f'{tool}.ps1').read_text('utf8'),tool
+switch=(root/'tools/switch-archive.ps1').read_text('utf8')
+for name,key in [('exeHash','exe'),('official','app_asar'),('patched','v4_asar'),
+                 ('previousHash','previous_asar'),('trial','trial_asar'),('v431','v431_asar')]:
+    assert f"${name}='{lock[key]}'" in switch,key
+print('PASS release paths and elevated archive pins')
 assert len(list(skills.glob('*/SKILL.md')))==6
 for file in root.rglob('*.md'):
     s=file.read_text('utf8')
