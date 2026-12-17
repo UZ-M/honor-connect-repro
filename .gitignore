@@ -14,3 +14,7 @@
 **/trial-v4/
 **/private/
 **/dist/
+!/docs/images/blank-window.png
+!/docs/images/login-placeholder.png
+!/docs/images/connected-card.png
+!/docs/images/sharing-status.png
