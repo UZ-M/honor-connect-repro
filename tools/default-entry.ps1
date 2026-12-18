@@ -61,19 +61,21 @@ if ($Action -ne 'Status'){
             Invoke-ArchiveSwitch
         }
         if ((Get-ArchiveState) -ne 'v4.3.2' -or (Read-Digest $backup) -ne $lock.app_asar) { throw '安装或备份未通过核验' }
-        foreach($key in $paths.Keys){
-            $path=$paths[$key]
-            if (!(Test-Path -LiteralPath $path)){
-                $s=$w.CreateShortcut($path)
-                $s.TargetPath=$exe
-                $s.WorkingDirectory=$base
-                $s.IconLocation="$exe,0"
-                $s.Description='荣耀互联 · 设备中心'
-                $s.Save()
-                if ((Get-LinkState $path) -ne 'match') { throw "快捷方式核验失败 $path" }
-                $owned[$key]=Read-Digest $path
-                $owned | ConvertTo-Json | Set-Content -LiteralPath $record -Encoding utf8
-            }
+        # OfficeCenter handles silent login. A foreground shortcut opens Device Center.
+        if (Test-Path -LiteralPath $paths.Startup) {
+            Write-Warning '旧版登录快捷方式仍存在，请按 docs/default-entry.md 核对后移出启动目录。'
+        }
+        $path=$paths.Desktop
+        if (!(Test-Path -LiteralPath $path)){
+            $s=$w.CreateShortcut($path)
+            $s.TargetPath=$exe
+            $s.WorkingDirectory=$base
+            $s.IconLocation="$exe,0"
+            $s.Description='荣耀互联 · 设备中心'
+            $s.Save()
+            if ((Get-LinkState $path) -ne 'match') { throw "快捷方式核验失败 $path" }
+            $owned.Desktop=Read-Digest $path
+            $owned | ConvertTo-Json | Set-Content -LiteralPath $record -Encoding utf8
         }
     } else {
         if ($state -in 'v4.3.2','v4.1.0','v4.3.0','v4.3.1') { Invoke-ArchiveSwitch }
